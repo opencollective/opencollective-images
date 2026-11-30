@@ -1316,6 +1316,25 @@ export type TierOrdersForImagesQuery = {
   } | null;
 };
 
+export type BackerCountsForImagesQueryVariables = Exact<{
+  slug: string;
+}>;
+
+export type BackerCountsForImagesQuery = {
+  account:
+    | { id: string }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | { id: string }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | { id: string }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | { id: string; all: number; individuals: number; organizations: number }
+    | null;
+};
+
 export const BackersForImagesDocument = {
   kind: 'Document',
   definitions: [
@@ -1759,3 +1778,80 @@ export const TierOrdersForImagesDocument = {
     },
   ],
 } as unknown as DocumentNode<TierOrdersForImagesQuery, TierOrdersForImagesQueryVariables>;
+export const BackerCountsForImagesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'BackerCountsForImages' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'slug' } },
+          type: { kind: 'NonNullType', type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'account' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'slug' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'slug' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'InlineFragment',
+                  typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'AccountWithContributions' } },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        alias: { kind: 'Name', value: 'all' },
+                        name: { kind: 'Name', value: 'totalFinancialContributors' },
+                      },
+                      {
+                        kind: 'Field',
+                        alias: { kind: 'Name', value: 'individuals' },
+                        name: { kind: 'Name', value: 'totalFinancialContributors' },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'accountType' },
+                            value: { kind: 'EnumValue', value: 'INDIVIDUAL' },
+                          },
+                        ],
+                      },
+                      {
+                        kind: 'Field',
+                        alias: { kind: 'Name', value: 'organizations' },
+                        name: { kind: 'Name', value: 'totalFinancialContributors' },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'accountType' },
+                            value: { kind: 'EnumValue', value: 'ORGANIZATION' },
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<BackerCountsForImagesQuery, BackerCountsForImagesQueryVariables>;

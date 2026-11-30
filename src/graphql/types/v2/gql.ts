@@ -18,6 +18,7 @@ type Documents = {
   '\n  query ActiveOrdersForImages($slug: String!, $limit: Int!, $offset: Int!) {\n    account(slug: $slug) {\n      id\n      orders(filter: INCOMING, status: [ACTIVE], frequency: [MONTHLY, YEARLY], limit: $limit, offset: $offset) {\n        totalCount\n        nodes {\n          fromAccount {\n            slug\n          }\n        }\n      }\n    }\n  }\n': typeof types.ActiveOrdersForImagesDocument;
   '\n  query TiersForImages($slug: String!) {\n    account(slug: $slug) {\n      id\n      ... on AccountWithContributions {\n        tiers(limit: 1000, onlyValid: false) {\n          nodes {\n            id\n            slug\n            frequency\n          }\n        }\n      }\n    }\n  }\n': typeof types.TiersForImagesDocument;
   '\n  query TierOrdersForImages($tierId: String!, $limit: Int!, $offset: Int!) {\n    tier(tier: { id: $tierId }) {\n      id\n      orders(limit: $limit, offset: $offset) {\n        totalCount\n        nodes {\n          createdAt\n          processedAt\n          lastChargedAt\n          fromAccount {\n            slug\n            name\n            type\n            imageUrl\n            website\n            twitterHandle\n            ... on Individual {\n              isGuest\n            }\n          }\n        }\n      }\n    }\n  }\n': typeof types.TierOrdersForImagesDocument;
+  '\n  query BackerCountsForImages($slug: String!) {\n    account(slug: $slug) {\n      id\n      ... on AccountWithContributions {\n        all: totalFinancialContributors\n        individuals: totalFinancialContributors(accountType: INDIVIDUAL)\n        organizations: totalFinancialContributors(accountType: ORGANIZATION)\n      }\n    }\n  }\n': typeof types.BackerCountsForImagesDocument;
 };
 const documents: Documents = {
   '\n  query BackersForImages($slug: String!, $accountType: [AccountType], $limit: Int!, $offset: Int!) {\n    account(slug: $slug) {\n      id\n      members(\n        role: [BACKER]\n        accountType: $accountType\n        orderByTotalContributed: DESC\n        includeInherited: false\n        limit: $limit\n        offset: $offset\n      ) {\n        totalCount\n        nodes {\n          id\n          isActive\n          tier {\n            id\n          }\n          account {\n            slug\n            name\n            type\n            imageUrl\n            website\n            twitterHandle\n            ... on Individual {\n              isGuest\n            }\n          }\n        }\n      }\n    }\n  }\n':
@@ -28,6 +29,8 @@ const documents: Documents = {
     types.TiersForImagesDocument,
   '\n  query TierOrdersForImages($tierId: String!, $limit: Int!, $offset: Int!) {\n    tier(tier: { id: $tierId }) {\n      id\n      orders(limit: $limit, offset: $offset) {\n        totalCount\n        nodes {\n          createdAt\n          processedAt\n          lastChargedAt\n          fromAccount {\n            slug\n            name\n            type\n            imageUrl\n            website\n            twitterHandle\n            ... on Individual {\n              isGuest\n            }\n          }\n        }\n      }\n    }\n  }\n':
     types.TierOrdersForImagesDocument,
+  '\n  query BackerCountsForImages($slug: String!) {\n    account(slug: $slug) {\n      id\n      ... on AccountWithContributions {\n        all: totalFinancialContributors\n        individuals: totalFinancialContributors(accountType: INDIVIDUAL)\n        organizations: totalFinancialContributors(accountType: ORGANIZATION)\n      }\n    }\n  }\n':
+    types.BackerCountsForImagesDocument,
 };
 
 /**
@@ -68,6 +71,12 @@ export function graphql(
 export function graphql(
   source: '\n  query TierOrdersForImages($tierId: String!, $limit: Int!, $offset: Int!) {\n    tier(tier: { id: $tierId }) {\n      id\n      orders(limit: $limit, offset: $offset) {\n        totalCount\n        nodes {\n          createdAt\n          processedAt\n          lastChargedAt\n          fromAccount {\n            slug\n            name\n            type\n            imageUrl\n            website\n            twitterHandle\n            ... on Individual {\n              isGuest\n            }\n          }\n        }\n      }\n    }\n  }\n',
 ): (typeof documents)['\n  query TierOrdersForImages($tierId: String!, $limit: Int!, $offset: Int!) {\n    tier(tier: { id: $tierId }) {\n      id\n      orders(limit: $limit, offset: $offset) {\n        totalCount\n        nodes {\n          createdAt\n          processedAt\n          lastChargedAt\n          fromAccount {\n            slug\n            name\n            type\n            imageUrl\n            website\n            twitterHandle\n            ... on Individual {\n              isGuest\n            }\n          }\n        }\n      }\n    }\n  }\n'];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  query BackerCountsForImages($slug: String!) {\n    account(slug: $slug) {\n      id\n      ... on AccountWithContributions {\n        all: totalFinancialContributors\n        individuals: totalFinancialContributors(accountType: INDIVIDUAL)\n        organizations: totalFinancialContributors(accountType: ORGANIZATION)\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query BackerCountsForImages($slug: String!) {\n    account(slug: $slug) {\n      id\n      ... on AccountWithContributions {\n        all: totalFinancialContributors\n        individuals: totalFinancialContributors(accountType: INDIVIDUAL)\n        organizations: totalFinancialContributors(accountType: ORGANIZATION)\n      }\n    }\n  }\n'];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

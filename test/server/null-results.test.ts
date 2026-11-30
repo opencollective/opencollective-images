@@ -34,7 +34,7 @@ describe('null results', () => {
 
   describe('fetchMembersStats', () => {
     test('throws "No collective found" for an unknown collective', async () => {
-      respond({ Collective: null });
+      respond({ account: null });
       await expect(fetchMembersStats({ collectiveSlug: 'unknown', backerType: 'backers' })).rejects.toThrow(
         'No collective found',
       );
@@ -45,18 +45,30 @@ describe('null results', () => {
       );
     });
 
-    test('counts 0 backers when the stats are null', async () => {
-      respond({ Collective: { id: 1, stats: null } });
+    test('counts 0 backers when the account has no contributor stats', async () => {
+      respond({ account: { id: '1' } });
       expect(await fetchMembersStats({ collectiveSlug: 'babel', backerType: 'sponsors' })).toEqual({
         name: 'sponsors',
         count: 0,
       });
+    });
 
-      respond({ Collective: { id: 1, stats: { id: 1, backers: null } } });
-      expect(await fetchMembersStats({ collectiveSlug: 'babel', backerType: 'all' })).toEqual({
-        name: 'financial contributors',
-        count: 0,
-      });
+    test('maps the v2 distinct contributor counts to the backer types, as v1 stats.backers', async () => {
+      const counts = { id: '1', all: 1262, individuals: 1013, organizations: 227 };
+      const expected = [
+        ['sponsors', { name: 'sponsors', count: 227 }],
+        ['organizations', { name: 'organizations', count: 227 }],
+        ['backers', { name: 'backers', count: 1013 }],
+        ['individuals', { name: 'individuals', count: 1013 }],
+        ['all', { name: 'financial contributors', count: 1262 }],
+      ] as const;
+      for (const [backerType, result] of expected) {
+        respond({ account: counts });
+        expect(await fetchMembersStats({ collectiveSlug: 'babel', backerType })).toEqual(result);
+      }
+      const [, variables, options] = graphqlRequestMock.mock.calls[0];
+      expect(variables).toEqual({ slug: 'babel' });
+      expect(options).toEqual({ version: 'v2' });
     });
 
     test('reads the stats of a tier', async () => {

@@ -3,6 +3,7 @@ import { compact, groupBy, uniqBy } from 'lodash';
 
 import type {
   ActiveOrdersForImagesQuery,
+  BackerCountsForImagesQuery,
   BackersForImagesQuery,
   TierOrdersForImagesQuery,
   TiersForImagesQuery,
@@ -371,4 +372,41 @@ export async function fetchTierBackers({
     );
   }
   return uniqBy(accounts.map(toMember), (member) => member.slug);
+}
+
+/**
+ * `totalFinancialContributors` reads the loader behind v1's `stats.backers` (distinct contributors per account
+ * type), unlike v2 member counts. v1 `users` is INDIVIDUAL and `organizations` is ORGANIZATION only.
+ */
+const backerCountsQuery = gql /* GraphQL */ `
+  query BackerCountsForImages($slug: String!) {
+    account(slug: $slug) {
+      id
+      ... on AccountWithContributions {
+        all: totalFinancialContributors
+        individuals: totalFinancialContributors(accountType: INDIVIDUAL)
+        organizations: totalFinancialContributors(accountType: ORGANIZATION)
+      }
+    }
+  }
+`;
+
+/** The backer counts of the `/:slug/:backerType/badge.svg` route, as v1's `stats.backers` */
+export async function fetchBackerCounts(
+  collectiveSlug: string,
+): Promise<{ all: number; individuals: number; organizations: number }> {
+  const { data, errors } = await graphqlRequest<BackerCountsForImagesQuery>(
+    backerCountsQuery,
+    { slug: collectiveSlug },
+    { version: 'v2' },
+  );
+  if (errors?.length) {
+    throw new Error(errors[0].message);
+  }
+  // Same message as the API's error for unknown collectives, matched by the controllers to return a 404
+  if (!data?.account) {
+    throw new Error('No collective found');
+  }
+  const counts: MergeUnion<NonNullable<BackerCountsForImagesQuery['account']>> = data.account;
+  return { all: counts.all ?? 0, individuals: counts.individuals ?? 0, organizations: counts.organizations ?? 0 };
 }
