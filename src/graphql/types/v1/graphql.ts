@@ -157,71 +157,6 @@ export type CollectiveQuery = {
     | null;
 };
 
-export type MembersStatsQueryVariables = Exact<{
-  collectiveSlug?: string | null | undefined;
-}>;
-
-export type MembersStatsQuery = {
-  Collective:
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | {
-        id: number | null;
-        stats: {
-          id: number | null;
-          backers: { all: number | null; users: number | null; organizations: number | null } | null;
-        } | null;
-      }
-    | null;
-};
-
 export type MembersStatsForTierQueryVariables = Exact<{
   collectiveSlug?: string | null | undefined;
   tierSlug?: string | null | undefined;
@@ -360,67 +295,6 @@ export const CollectiveDocument = {
     },
   ],
 } as unknown as DocumentNode<CollectiveQuery, CollectiveQueryVariables>;
-export const MembersStatsDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'MembersStats' },
-      variableDefinitions: [
-        {
-          kind: 'VariableDefinition',
-          variable: { kind: 'Variable', name: { kind: 'Name', value: 'collectiveSlug' } },
-          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
-        },
-      ],
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'Collective' },
-            arguments: [
-              {
-                kind: 'Argument',
-                name: { kind: 'Name', value: 'slug' },
-                value: { kind: 'Variable', name: { kind: 'Name', value: 'collectiveSlug' } },
-              },
-            ],
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'stats' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'backers' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            { kind: 'Field', name: { kind: 'Name', value: 'all' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'users' } },
-                            { kind: 'Field', name: { kind: 'Name', value: 'organizations' } },
-                          ],
-                        },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<MembersStatsQuery, MembersStatsQueryVariables>;
 export const MembersStatsForTierDocument = {
   kind: 'Document',
   definitions: [

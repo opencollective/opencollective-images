@@ -3,9 +3,9 @@ import type { DocumentNode } from 'graphql';
 import gqlV1 from 'graphql-tag';
 import { pick } from 'lodash';
 
-import type { CollectiveQuery, MembersStatsForTierQuery, MembersStatsQuery } from '../../graphql/types/v1/graphql';
+import type { CollectiveQuery, MembersStatsForTierQuery } from '../../graphql/types/v1/graphql';
 
-import { fetchBackers, fetchTierBackers, type Member } from './backers';
+import { fetchBackerCounts, fetchBackers, fetchTierBackers, type Member } from './backers';
 import cache from './cache';
 import { graphqlRequest } from './graphql-client';
 import { md5, queryString, randomInteger, sleep } from './utils';
@@ -108,40 +108,13 @@ async function requestMembersStats<TResponse>(
 export async function fetchMembersStats(variables: MembersStatsParams): Promise<MembersStats> {
   const { backerType, tierSlug } = variables;
   if (backerType) {
-    const query = gqlV1 /* GraphQL */ `
-      query MembersStats($collectiveSlug: String) {
-        Collective(slug: $collectiveSlug) {
-          id
-          stats {
-            id
-            backers {
-              all
-              users
-              organizations
-            }
-          }
-        }
-      }
-    `;
-    return requestMembersStats<MembersStatsQuery>(query, variables, (res) => {
-      // Same message as the API's error for unknown collectives, matched by the controllers to return a 404
-      if (!res.Collective) {
-        throw new Error('No collective found');
-      }
-      const backers = res.Collective.stats?.backers;
-      let name, count;
-      if (backerType.match(/sponsor/i) || backerType.match(/organization/i)) {
-        count = backers?.organizations ?? 0;
-        name = backerType;
-      } else if (backerType.match(/backer/i) || backerType.match(/individual/i)) {
-        count = backers?.users ?? 0;
-        name = backerType;
-      } else {
-        count = backers?.all ?? 0;
-        name = 'financial contributors';
-      }
-      return { name, count };
-    });
+    const counts = await fetchBackerCounts(variables.collectiveSlug);
+    if (backerType.match(/sponsor/i) || backerType.match(/organization/i)) {
+      return { name: backerType, count: counts.organizations };
+    } else if (backerType.match(/backer/i) || backerType.match(/individual/i)) {
+      return { name: backerType, count: counts.individuals };
+    }
+    return { name: 'financial contributors', count: counts.all };
   } else if (tierSlug) {
     const query = gqlV1 /* GraphQL */ `
       query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {
