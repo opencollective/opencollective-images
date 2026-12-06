@@ -83,7 +83,7 @@
     "@types/node": "^26.0.0",
     "@types/node-fetch": "^2.6.13",
     "@typescript-eslint/parser": "^8.30.1",
-    "commitizen": "^4.3.2",
+    "commitizen": "^5.0.0",
     "cz-conventional-changelog": "^3.3.0",
     "eslint": "^10.0.0",
     "eslint-config-opencollective": "^7.0.0",
