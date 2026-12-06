@@ -51,7 +51,6 @@
     "lint:fix": "npm run lint -- --fix",
     "lint:quiet": "npm run lint -- --quiet",
     "pretest": "npm run lint:quiet && npm run prettier:check",
-    "commit": "git-cz",
     "prettier": "prettier \"src/**/*.{js,ts}\" \"test/**/*.{js,ts}\"",
     "prettier:write": "npm run prettier -- --write",
     "prettier:check": "npm run prettier -- --list-different",
@@ -83,8 +82,6 @@
     "@types/node": "^26.0.0",
     "@types/node-fetch": "^2.6.13",
     "@typescript-eslint/parser": "^8.30.1",
-    "commitizen": "^5.0.0",
-    "cz-conventional-changelog": "^3.3.0",
     "eslint": "^10.0.0",
     "eslint-config-opencollective": "^7.0.0",
     "eslint-import-resolver-typescript": "^4.4.5",
@@ -101,11 +98,6 @@
     "prettier": "^3.1.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.30.1"
-  },
-  "config": {
-    "commitizen": {
-      "path": "./node_modules/cz-conventional-changelog"
-    }
   },
   "nodemonConfig": {
     "watch": [
@@ -138,8 +130,7 @@
       "@typescript-eslint/parser",
       "@graphql-eslint/eslint-plugin",
       "eslint-import-resolver-typescript",
-      "@types/jest",
-      "cz-conventional-changelog"
+      "@types/jest"
     ]
   }
 }
