@@ -105,6 +105,7 @@ describe('logo controller', () => {
       ['FUND', 'jpg', 'image/jpeg'],
       ['ORGANIZATION', 'png', 'image/png'],
       ['USER', 'png', 'image/png'],
+      ['VENDOR', 'png', 'image/png'],
     ])('serves a default logo for a %s (%s)', async (type, format, contentType) => {
       fetchCollectiveWithCacheMock.mockResolvedValue({ id: 1, type, name: 'Test', image: `${upstreamUrl}/broken.jpg` });
       const res = await getLogo(format, { height: '64' });
@@ -124,5 +125,18 @@ describe('logo controller', () => {
       expect(metadata.height).toEqual(32);
     });
 
+    test('serves a VENDOR the logo it has without an image', async () => {
+      fetchCollectiveWithCacheMock.mockResolvedValue({ id: 3, type: 'VENDOR', name: 'Test', image: null });
+      const withoutImage = await getLogo('png', { height: '64' });
+      fetchCollectiveWithCacheMock.mockResolvedValue({
+        id: 3,
+        type: 'VENDOR',
+        name: 'Test',
+        image: `${upstreamUrl}/broken.jpg`,
+      });
+      const withBrokenImage = await getLogo('png', { height: '64' });
+      expect(withoutImage.status).toEqual(200);
+      expect(withBrokenImage.body.equals(withoutImage.body)).toBe(true);
+    });
   });
 });

@@ -78,6 +78,8 @@ const getFallbackImageUrl = (collective: { id: number | null; type?: string | nu
       return '/images/default-guest-logo.png';
     case 'ORGANIZATION':
       return '/images/default-organization-logo.png';
+    case 'VENDOR':
+      return '/images/vendor.svg';
     case 'FUND':
       return getDefaultFundAvatar(collective);
     default:
