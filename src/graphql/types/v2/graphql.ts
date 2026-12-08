@@ -18,948 +18,36 @@ export type BackersForImagesQueryVariables = Exact<{
 }>;
 
 export type BackersForImagesQuery = {
-  account:
-    | {
+  account: {
+    id: string;
+    members: {
+      totalCount: number | null;
+      nodes: Array<{
         id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        members: {
-          totalCount: number | null;
-          nodes: Array<{
-            id: string;
-            isActive: boolean;
-            tier: { id: string } | null;
-            account:
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  isGuest: boolean;
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | {
-                  slug: string;
-                  name: string | null;
-                  type: AccountType;
-                  imageUrl: string | null;
-                  website: string | null;
-                  twitterHandle: string | null;
-                }
-              | null;
-          } | null> | null;
-        };
-      }
-    | null;
+        isActive: boolean;
+        tier: { id: string } | null;
+        account:
+          | {
+              slug: string;
+              name: string | null;
+              type: AccountType;
+              imageUrl: string | null;
+              website: string | null;
+              twitterHandle: string | null;
+            }
+          | {
+              isGuest: boolean;
+              slug: string;
+              name: string | null;
+              type: AccountType;
+              imageUrl: string | null;
+              website: string | null;
+              twitterHandle: string | null;
+            }
+          | null;
+      } | null> | null;
+    };
+  } | null;
 };
 
 export type ActiveOrdersForImagesQueryVariables = Exact<{
@@ -969,208 +57,10 @@ export type ActiveOrdersForImagesQueryVariables = Exact<{
 }>;
 
 export type ActiveOrdersForImagesQuery = {
-  account:
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | {
-        id: string;
-        orders: {
-          totalCount: number | null;
-          nodes: Array<{
-            fromAccount:
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | { slug: string }
-              | null;
-          } | null> | null;
-        };
-      }
-    | null;
+  account: {
+    id: string;
+    orders: { totalCount: number | null; nodes: Array<{ fromAccount: { slug: string } | null } | null> | null };
+  } | null;
 };
 
 export type TiersForImagesQueryVariables = Exact<{
@@ -1182,33 +72,14 @@ export type TiersForImagesQuery = {
     | { id: string }
     | {
         id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
-      }
-    | {
-        id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
-      }
-    | {
-        id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
-      }
-    | {
-        id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
-      }
-    | { id: string }
-    | {
-        id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
-      }
-    | { id: string }
-    | {
-        id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
-      }
-    | {
-        id: string;
-        tiers: { nodes: Array<{ id: string; slug: string | null; frequency: TierFrequency } | null> | null };
+        tiers: {
+          nodes: Array<{
+            id: string;
+            slug: string | null;
+            name: string | null;
+            frequency: TierFrequency;
+          } | null> | null;
+        };
       }
     | null;
 };
@@ -1238,71 +109,7 @@ export type TierOrdersForImagesQuery = {
               twitterHandle: string | null;
             }
           | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
               isGuest: boolean;
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
-              slug: string;
-              name: string | null;
-              type: AccountType;
-              imageUrl: string | null;
-              website: string | null;
-              twitterHandle: string | null;
-            }
-          | {
               slug: string;
               name: string | null;
               type: AccountType;
@@ -1321,18 +128,15 @@ export type BackerCountsForImagesQueryVariables = Exact<{
 }>;
 
 export type BackerCountsForImagesQuery = {
-  account:
-    | { id: string }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | { id: string }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | { id: string }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | { id: string; all: number; individuals: number; organizations: number }
-    | null;
+  account: { id: string } | { id: string; all: number; individuals: number; organizations: number } | null;
+};
+
+export type TierStatsForImagesQueryVariables = Exact<{
+  tierId: string;
+}>;
+
+export type TierStatsForImagesQuery = {
+  tier: { id: string; stats: { id: string; contributorsCount: number } | null } | null;
 };
 
 export const BackersForImagesDocument = {
@@ -1645,6 +449,7 @@ export const TiersForImagesDocument = {
                                 selections: [
                                   { kind: 'Field', name: { kind: 'Name', value: 'id' } },
                                   { kind: 'Field', name: { kind: 'Name', value: 'slug' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                                   { kind: 'Field', name: { kind: 'Name', value: 'frequency' } },
                                 ],
                               },
@@ -1855,3 +660,62 @@ export const BackerCountsForImagesDocument = {
     },
   ],
 } as unknown as DocumentNode<BackerCountsForImagesQuery, BackerCountsForImagesQueryVariables>;
+export const TierStatsForImagesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'TierStatsForImages' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'tierId' } },
+          type: { kind: 'NonNullType', type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'tier' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'tier' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'id' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'tierId' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'stats' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'contributorsCount' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<TierStatsForImagesQuery, TierStatsForImagesQueryVariables>;

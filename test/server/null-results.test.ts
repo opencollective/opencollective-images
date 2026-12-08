@@ -39,9 +39,10 @@ describe('null results', () => {
         'No collective found',
       );
 
-      respond({ Collective: null });
+      // Matched by the badge controller's /not found/ to return a 404
+      respond({ account: null });
       await expect(fetchMembersStats({ collectiveSlug: 'unknown', tierSlug: 'gold' })).rejects.toThrow(
-        'No collective found',
+        'Collective not found',
       );
     });
 
@@ -71,25 +72,40 @@ describe('null results', () => {
       expect(options).toEqual({ version: 'v2' });
     });
 
-    test('reads the stats of a tier', async () => {
+    test('reads the v2 contributors count of a tier, found by slug in the account tiers', async () => {
       respond({
-        Collective: { id: 1, tiers: [{ id: 2, slug: 'gold', name: 'Gold', stats: { totalDistinctOrders: 12 } }] },
+        account: {
+          id: '1',
+          tiers: {
+            nodes: [
+              { id: 't1', slug: 'silver', name: 'Silver', frequency: 'MONTHLY' },
+              { id: 't2', slug: 'gold', name: 'Gold', frequency: 'MONTHLY' },
+            ],
+          },
+        },
       });
+      respond({ tier: { id: 't2', stats: { id: 's2', contributorsCount: 12 } } });
       expect(await fetchMembersStats({ collectiveSlug: 'babel', tierSlug: 'gold' })).toEqual({
         count: 12,
         slug: 'gold',
         name: 'Gold',
       });
+      const [, tierVariables, options] = graphqlRequestMock.mock.calls[1];
+      expect(tierVariables).toEqual({ tierId: 't2' });
+      expect(options).toEqual({ version: 'v2' });
     });
 
     test('throws "Tier not found" without tiers, and counts 0 for null tier stats', async () => {
-      respond({ Collective: { id: 1, tiers: [] } });
+      respond({ account: { id: '1', tiers: { nodes: [] } } });
       await expect(fetchMembersStats({ collectiveSlug: 'babel', tierSlug: 'gold' })).rejects.toThrow('Tier not found');
 
-      respond({ Collective: { id: 1, tiers: null } });
+      respond({ account: { id: '1', tiers: null } });
       await expect(fetchMembersStats({ collectiveSlug: 'babel', tierSlug: 'gold' })).rejects.toThrow('Tier not found');
 
-      respond({ Collective: { id: 1, tiers: [{ id: 2, slug: 'gold', name: 'Gold', stats: null }] } });
+      respond({
+        account: { id: '1', tiers: { nodes: [null, { id: 't2', slug: 'gold', name: 'Gold', frequency: 'ONETIME' }] } },
+      });
+      respond({ tier: { id: 't2', stats: null } });
       expect(await fetchMembersStats({ collectiveSlug: 'babel', tierSlug: 'gold' })).toMatchObject({ count: 0 });
     });
   });

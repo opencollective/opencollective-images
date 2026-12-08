@@ -7,6 +7,7 @@ import type {
   BackersForImagesQuery,
   TierOrdersForImagesQuery,
   TiersForImagesQuery,
+  TierStatsForImagesQuery,
 } from '../../graphql/types/v2/graphql';
 
 import { graphqlRequest } from './graphql-client';
@@ -236,6 +237,7 @@ const tiersQuery = gql /* GraphQL */ `
           nodes {
             id
             slug
+            name
             frequency
           }
         }
@@ -243,6 +245,22 @@ const tiersQuery = gql /* GraphQL */ `
     }
   }
 `;
+
+async function fetchAccountTiers(collectiveSlug: string): Promise<BackerTier[]> {
+  const { data, errors } = await graphqlRequest<TiersForImagesQuery>(
+    tiersQuery,
+    { slug: collectiveSlug },
+    { version: 'v2' },
+  );
+  if (errors?.length) {
+    throw new Error(errors[0].message);
+  }
+  if (!data?.account) {
+    throw new Error('Collective not found.');
+  }
+  const account: TiersAccount = data.account;
+  return compact(account.tiers?.nodes);
+}
 
 const tierOrdersQuery = gql /* GraphQL */ `
   query TierOrdersForImages($tierId: String!, $limit: Int!, $offset: Int!) {
@@ -325,19 +343,7 @@ export async function fetchTierBackers({
   tierSlugs: string[];
   isActive?: boolean;
 }): Promise<Member[]> {
-  const tiersResult = await graphqlRequest<TiersForImagesQuery>(
-    tiersQuery,
-    { slug: collectiveSlug },
-    { version: 'v2' },
-  );
-  if (tiersResult.errors?.length) {
-    throw new Error(tiersResult.errors[0].message);
-  }
-  if (!tiersResult.data?.account) {
-    throw new Error('Collective not found.');
-  }
-  const account: TiersAccount = tiersResult.data.account;
-  const tiers = compact(account.tiers?.nodes);
+  const tiers = await fetchAccountTiers(collectiveSlug);
   const requestedTiers = tierSlugs
     .map((slug) => tiers.find((tier) => tier.slug === slug))
     .filter((tier): tier is BackerTier => Boolean(tier));
@@ -409,4 +415,42 @@ export async function fetchBackerCounts(
   }
   const counts: MergeUnion<NonNullable<BackerCountsForImagesQuery['account']>> = data.account;
   return { all: counts.all ?? 0, individuals: counts.individuals ?? 0, organizations: counts.organizations ?? 0 };
+}
+
+const tierStatsQuery = gql /* GraphQL */ `
+  query TierStatsForImages($tierId: String!) {
+    tier(tier: { id: $tierId }) {
+      id
+      stats {
+        id
+        contributorsCount
+      }
+    }
+  }
+`;
+
+/**
+ * The count of the `/:slug/tiers/:tierSlug/badge.svg` route. Lower than v1's `stats.totalDistinctOrders`:
+ * orders that never went through, refunded and deleted ones don't count.
+ * It counts financial contributors: a free order has no transaction, so a tier joined for free (a free
+ * ticket) shows 0, where v1 counted its orders.
+ * The tier is looked up from the account's tiers, so the stats are computed for that tier only.
+ */
+export async function fetchTierContributorsCount(
+  collectiveSlug: string,
+  tierSlug: string,
+): Promise<{ name: string; slug: string; count: number }> {
+  const tier = (await fetchAccountTiers(collectiveSlug)).find((tier) => tier.slug === tierSlug);
+  if (!tier) {
+    throw new Error('Tier not found');
+  }
+  const { data, errors } = await graphqlRequest<TierStatsForImagesQuery>(
+    tierStatsQuery,
+    { tierId: tier.id },
+    { version: 'v2' },
+  );
+  if (errors?.length) {
+    throw new Error(errors[0].message);
+  }
+  return { name: tier.name ?? '', slug: tier.slug ?? tierSlug, count: data?.tier?.stats?.contributorsCount ?? 0 };
 }

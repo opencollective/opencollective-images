@@ -15,13 +15,10 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  */
 type Documents = {
   '\n    query Collective($collectiveSlug: String) {\n      Collective(slug: $collectiveSlug) {\n        id\n        name\n        type\n        image\n        backgroundImage\n        isGuest\n        parentCollective {\n          id\n          image\n          backgroundImage\n        }\n      }\n    }\n  ': typeof types.CollectiveDocument;
-  '\n      query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {\n        Collective(slug: $collectiveSlug) {\n          id\n          tiers(slug: $tierSlug) {\n            id\n            slug\n            name\n            stats {\n              totalDistinctOrders\n            }\n          }\n        }\n      }\n    ': typeof types.MembersStatsForTierDocument;
 };
 const documents: Documents = {
   '\n    query Collective($collectiveSlug: String) {\n      Collective(slug: $collectiveSlug) {\n        id\n        name\n        type\n        image\n        backgroundImage\n        isGuest\n        parentCollective {\n          id\n          image\n          backgroundImage\n        }\n      }\n    }\n  ':
     types.CollectiveDocument,
-  '\n      query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {\n        Collective(slug: $collectiveSlug) {\n          id\n          tiers(slug: $tierSlug) {\n            id\n            slug\n            name\n            stats {\n              totalDistinctOrders\n            }\n          }\n        }\n      }\n    ':
-    types.MembersStatsForTierDocument,
 };
 
 /**
@@ -44,12 +41,6 @@ export function graphql(source: string): unknown;
 export function graphql(
   source: '\n    query Collective($collectiveSlug: String) {\n      Collective(slug: $collectiveSlug) {\n        id\n        name\n        type\n        image\n        backgroundImage\n        isGuest\n        parentCollective {\n          id\n          image\n          backgroundImage\n        }\n      }\n    }\n  ',
 ): (typeof documents)['\n    query Collective($collectiveSlug: String) {\n      Collective(slug: $collectiveSlug) {\n        id\n        name\n        type\n        image\n        backgroundImage\n        isGuest\n        parentCollective {\n          id\n          image\n          backgroundImage\n        }\n      }\n    }\n  '];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(
-  source: '\n      query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {\n        Collective(slug: $collectiveSlug) {\n          id\n          tiers(slug: $tierSlug) {\n            id\n            slug\n            name\n            stats {\n              totalDistinctOrders\n            }\n          }\n        }\n      }\n    ',
-): (typeof documents)['\n      query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {\n        Collective(slug: $collectiveSlug) {\n          id\n          tiers(slug: $tierSlug) {\n            id\n            slug\n            name\n            stats {\n              totalDistinctOrders\n            }\n          }\n        }\n      }\n    '];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

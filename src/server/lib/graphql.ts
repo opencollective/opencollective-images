@@ -1,11 +1,10 @@
 import debug from 'debug';
-import type { DocumentNode } from 'graphql';
 import gqlV1 from 'graphql-tag';
 import { pick } from 'lodash';
 
-import type { CollectiveQuery, MembersStatsForTierQuery } from '../../graphql/types/v1/graphql';
+import type { CollectiveQuery } from '../../graphql/types/v1/graphql';
 
-import { fetchBackerCounts, fetchBackers, fetchTierBackers, type Member } from './backers';
+import { fetchBackerCounts, fetchBackers, fetchTierBackers, fetchTierContributorsCount, type Member } from './backers';
 import cache from './cache';
 import { graphqlRequest } from './graphql-client';
 import { md5, queryString, randomInteger, sleep } from './utils';
@@ -93,18 +92,6 @@ export async function fetchCollectiveWithCache(
   return collective;
 }
 
-async function requestMembersStats<TResponse>(
-  query: DocumentNode,
-  variables: MembersStatsParams,
-  processResult: (result: TResponse) => MembersStats,
-): Promise<MembersStats> {
-  const { data, errors } = await graphqlRequest<TResponse>(query, variables);
-  if (errors?.length) {
-    throw new Error(errors[0].message);
-  }
-  return processResult(data);
-}
-
 export async function fetchMembersStats(variables: MembersStatsParams): Promise<MembersStats> {
   const { backerType, tierSlug } = variables;
   if (backerType) {
@@ -116,35 +103,7 @@ export async function fetchMembersStats(variables: MembersStatsParams): Promise<
     }
     return { name: 'financial contributors', count: counts.all };
   } else if (tierSlug) {
-    const query = gqlV1 /* GraphQL */ `
-      query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {
-        Collective(slug: $collectiveSlug) {
-          id
-          tiers(slug: $tierSlug) {
-            id
-            slug
-            name
-            stats {
-              totalDistinctOrders
-            }
-          }
-        }
-      }
-    `;
-    return requestMembersStats<MembersStatsForTierQuery>(query, variables, (result) => {
-      if (!result.Collective) {
-        throw new Error('No collective found');
-      }
-      const tier = result.Collective.tiers?.[0];
-      if (!tier) {
-        throw new Error('Tier not found');
-      }
-      return {
-        count: tier.stats?.totalDistinctOrders ?? 0,
-        slug: tier.slug ?? undefined,
-        name: tier.name ?? '',
-      };
-    });
+    return fetchTierContributorsCount(variables.collectiveSlug, tierSlug);
   }
   throw new Error('Either backerType or tierSlug is required');
 }
