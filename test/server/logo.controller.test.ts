@@ -46,10 +46,25 @@ const getLogo = async (
   return answer;
 };
 
+// A red JPEG that libjpeg decodes with a warning ("Invalid SOS parameters for sequential JPEG"),
+// as written by some phone cameras: the end of spectral selection (Se) of its scan header is 0 instead of 63
+const getJpegWithInvalidSosParameters = async (): Promise<Buffer> => {
+  const jpeg = await sharp({ create: { width: 16, height: 16, channels: 3, background: { r: 200, g: 30, b: 30 } } })
+    .jpeg()
+    .toBuffer();
+  const scanHeader = jpeg.indexOf(Buffer.from([0xff, 0xda]));
+  const scanHeaderLength = jpeg.readUInt16BE(scanHeader + 2);
+  jpeg[scanHeader + scanHeaderLength] = 0;
+  return jpeg;
+};
+
 describe('logo controller', () => {
-  // An upstream serving bytes that look like an image but can't be decoded
-  const upstream = http.createServer((req, res) => {
+  // An upstream serving a JPEG decoded with a warning, and bytes that look like an image but can't be decoded
+  const upstream = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+    if (req.url === '/warning.jpg') {
+      return res.end(await getJpegWithInvalidSosParameters());
+    }
     res.end(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xde, 0xad]));
   });
   let upstreamUrl: string;
@@ -60,6 +75,28 @@ describe('logo controller', () => {
 
   afterAll(async () => {
     await close(upstream);
+  });
+
+  describe('when the image is decoded with a warning', () => {
+    test('serves the image, without preventing its caching', async () => {
+      const image = await getJpegWithInvalidSosParameters();
+      await expect(sharp(image).png().toBuffer()).rejects.toThrow(/Invalid SOS parameters/);
+
+      fetchCollectiveWithCacheMock.mockResolvedValue({
+        id: 1,
+        type: 'USER',
+        name: 'Test',
+        image: `${upstreamUrl}/warning.jpg`,
+      });
+      const res = await getLogo('png', { height: '64' });
+      expect(res.status).toEqual(200);
+      expect(res.headers['content-type']).toEqual('image/png');
+      expect(res.headers['cache-control']).toBeUndefined();
+      const { data, info } = await sharp(res.body).raw().toBuffer({ resolveWithObject: true });
+      expect(info.height).toEqual(64);
+      // The red of the source, not a default logo
+      expect([data[0], data[1], data[2]]).toEqual([200, 30, 30]);
+    });
   });
 
   describe('when the image cannot be processed', () => {

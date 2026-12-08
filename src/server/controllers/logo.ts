@@ -85,6 +85,10 @@ const getFallbackImageUrl = (collective: { id: number | null; type?: string | nu
   }
 };
 
+// Some cameras (Samsung phones among them) write JPEGs that libjpeg decodes with a warning
+// ("Invalid SOS parameters for sequential JPEG"). Sharp fails on warnings by default: only fail on errors.
+const sharpOptions = { failOn: 'error' as const };
+
 const resizeImage = async (
   image: Buffer,
   { format, height, width, style }: { format?: string; height: number; width?: number; style?: string },
@@ -94,7 +98,7 @@ const resizeImage = async (
     const roundedCorners = Buffer.from(
       `<svg><rect x="0" y="0" width="${height}" height="${height}" rx="${height}" ry="${height}"/></svg>`,
     );
-    sharpImage = sharp(image)
+    sharpImage = sharp(image, sharpOptions)
       .resize(height, height)
       // about "composite"
       // https://sharp.pixelplumbing.com/en/stable/api-composite/
@@ -109,7 +113,7 @@ const resizeImage = async (
         },
       ]);
   } else {
-    sharpImage = sharp(image).resize(width, height, { fit: 'contain', background: transparent });
+    sharpImage = sharp(image, sharpOptions).resize(width, height, { fit: 'contain', background: transparent });
   }
 
   if (format === 'jpg') {
