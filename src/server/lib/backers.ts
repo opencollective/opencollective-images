@@ -432,6 +432,8 @@ const tierStatsQuery = gql /* GraphQL */ `
 /**
  * The count of the `/:slug/tiers/:tierSlug/badge.svg` route. Lower than v1's `stats.totalDistinctOrders`:
  * orders that never went through, refunded and deleted ones don't count.
+ * It counts financial contributors: a free order has no transaction, so a tier joined for free (a free
+ * ticket) shows 0, where v1 counted its orders.
  * The tier is looked up from the account's tiers, so the stats are computed for that tier only.
  */
 export async function fetchTierContributorsCount(
