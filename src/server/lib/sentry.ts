@@ -39,7 +39,7 @@ type ReportOptions = {
 
 /**
  * Manually reports an error to Sentry. Errors passed to Express (thrown in a handler, rejected
- * promises or `next(err)`) are already captured by `Sentry.setupExpressErrorHandler`; use this for
+ * promises or `next(err)`) are already captured by the SDK's Express integration; use this for
  * errors that a controller handles itself (e.g. by answering with a 500). Request data is attached
  * automatically by the SDK's HTTP integration.
  */

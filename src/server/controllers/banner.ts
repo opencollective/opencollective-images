@@ -81,7 +81,7 @@ export default async function banner(req: BannerRequest, res: Response): Promise
 
   const maxAge = oneDayInSeconds + randomInteger(3600);
 
-  // Rejections are forwarded by Express to the error handlers (Sentry + logger)
+  // A rejection reaches Express's error handlers (Sentry and logger) instead of caching an empty banner
   return generateSvgBanner(users, {
     limit,
     buttonImage,

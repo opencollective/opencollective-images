@@ -12,6 +12,9 @@ jest.mock('@sentry/node', () => ({
   captureException: jest.fn(),
 }));
 
+// `env.ts` loads the developer's `.env` and writes defaults to `process.env`: keep tests isolated from it
+jest.mock('../../src/server/env', () => ({}));
+
 const ENV_KEYS = [
   'DEBUG_SENTRY_KEY',
   'SENTRY_DSN',
@@ -82,8 +85,9 @@ describe('sentry', () => {
     });
 
     test.each([
-      [undefined, 0],
-      ['not-a-number', 0],
+      [undefined, undefined],
+      ['0', undefined],
+      ['not-a-number', undefined],
       ['0.5', 0.5],
       ['2', 1],
     ])('parses SENTRY_TRACES_SAMPLE_RATE=%s to %s', (value, expected) => {
