@@ -1,35 +1,36 @@
 import gql from 'graphql-tag';
-import { groupBy, uniqBy } from 'lodash';
+import { compact, groupBy, uniqBy } from 'lodash';
+
+import type {
+  ActiveOrdersForImagesQuery,
+  BackerCountsForImagesQuery,
+  BackersForImagesQuery,
+  TierOrdersForImagesQuery,
+  TiersForImagesQuery,
+  TierStatsForImagesQuery,
+} from '../../graphql/types/v2/graphql';
 
 import { graphqlRequest } from './graphql-client';
+import type { MergeUnion } from './types';
 
 /** A member as the avatar, website and banner controllers read it (the v1 `Member.member` shape) */
 export interface Member {
   id?: number;
   type: string;
   slug: string;
-  name: string;
-  isGuest?: boolean;
-  image: string;
-  website: string;
-  twitterHandle: string;
-}
-
-type BackerAccount = {
-  slug: string;
   name: string | null;
-  type: string;
-  imageUrl: string | null;
+  isGuest?: boolean;
+  image: string | null;
   website: string | null;
   twitterHandle: string | null;
-  isGuest?: boolean;
-};
+}
 
-type BackerRow = { id: string; isActive: boolean; tier: { id: string } | null; account: BackerAccount | null };
+type BackerRow = NonNullable<NonNullable<NonNullable<BackersForImagesQuery['account']>['members']['nodes']>[number]>;
 
-type BackersResponse = {
-  account: { id: string; members: { totalCount: number; nodes: BackerRow[] } } | null;
-};
+// The accounts are a union of types, `isGuest` only exists on some of them
+type BackerAccount = MergeUnion<NonNullable<BackerRow['account']>>;
+
+type VisibleBackerRow = BackerRow & { account: BackerAccount };
 
 /**
  * At most 1,000 backers per list. Banners and README avatar lists never need more: the deepest README
@@ -104,13 +105,6 @@ export const toMember = (account: BackerAccount): Member => ({
   twitterHandle: account.twitterHandle,
 });
 
-type ActiveOrdersResponse = {
-  account: {
-    id: string;
-    orders: { totalCount: number; nodes: Array<{ fromAccount: { slug: string } | null }> };
-  } | null;
-};
-
 /** The accounts with a running monthly or yearly contribution to the collective, with or without a tier */
 const activeOrdersQuery = gql /* GraphQL */ `
   query ActiveOrdersForImages($slug: String!, $limit: Int!, $offset: Int!) {
@@ -131,7 +125,7 @@ const activeOrdersQuery = gql /* GraphQL */ `
 async function fetchActiveContributorSlugs(collectiveSlug: string): Promise<Set<string>> {
   const slugs = new Set<string>();
   for (let page = 0; page < MAX_PAGES; page++) {
-    const { data, errors } = await graphqlRequest<ActiveOrdersResponse>(
+    const { data, errors } = await graphqlRequest<ActiveOrdersForImagesQuery>(
       activeOrdersQuery,
       { slug: collectiveSlug, limit: PAGE_SIZE, offset: page * PAGE_SIZE },
       { version: 'v2' },
@@ -140,8 +134,9 @@ async function fetchActiveContributorSlugs(collectiveSlug: string): Promise<Set<
       throw new Error(errors[0].message);
     }
     const orders = data?.account?.orders;
-    (orders?.nodes || []).forEach((order) => order.fromAccount && slugs.add(order.fromAccount.slug));
-    if (!orders || (page + 1) * PAGE_SIZE >= orders.totalCount || orders.nodes.length < PAGE_SIZE) {
+    const nodes = compact(orders?.nodes);
+    nodes.forEach((order) => order.fromAccount && slugs.add(order.fromAccount.slug));
+    if (!orders || (page + 1) * PAGE_SIZE >= (orders.totalCount ?? 0) || nodes.length < PAGE_SIZE) {
       break;
     }
   }
@@ -192,7 +187,7 @@ export async function fetchBackers({
 
   const rows: BackerRow[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
-    const { data, errors } = await graphqlRequest<BackersResponse>(
+    const { data, errors } = await graphqlRequest<BackersForImagesQuery>(
       backersQuery,
       { slug: collectiveSlug, accountType, limit: PAGE_SIZE, offset: page * PAGE_SIZE },
       { version: 'v2' },
@@ -203,37 +198,34 @@ export async function fetchBackers({
     if (!data?.account) {
       throw new Error('Collective not found.');
     }
-    rows.push(...data.account.members.nodes);
-    if (rows.length >= data.account.members.totalCount || data.account.members.nodes.length < PAGE_SIZE) {
+    const nodes = compact(data.account.members.nodes);
+    rows.push(...nodes);
+    if (rows.length >= (data.account.members.totalCount ?? 0) || nodes.length < PAGE_SIZE) {
       break;
     }
   }
 
   // Rows without a visible account (incognito backers) are left out, as v2 hides them
-  const visibleRows = rows.filter((row) => row.account);
+  const visibleRows = rows.filter((row): row is VisibleBackerRow => Boolean(row.account));
   const rowsByAccount = groupBy(visibleRows, (row) => row.account.slug);
   const activeContributors = isActive === true ? await fetchActiveContributorSlugs(collectiveSlug) : null;
   return uniqBy(visibleRows, (row) => row.account.slug)
     .filter(
       (row) =>
-        isActive !== true || isActiveBacker(rowsByAccount[row.account.slug], activeContributors.has(row.account.slug)),
+        activeContributors === null ||
+        isActiveBacker(rowsByAccount[row.account.slug], activeContributors.has(row.account.slug)),
     )
     .slice(0, MAX_BACKERS)
     .map((row) => toMember(row.account));
 }
 
-type TiersResponse = {
-  account: { id: string; tiers?: { nodes: Array<{ id: string; slug: string; frequency: string }> } } | null;
-};
+type TiersAccount = MergeUnion<NonNullable<TiersForImagesQuery['account']>>;
 
-type TierOrder = {
-  createdAt: string;
-  processedAt: string | null;
-  lastChargedAt: string | null;
-  fromAccount: BackerAccount | null;
-};
+type BackerTier = NonNullable<NonNullable<NonNullable<TiersAccount['tiers']>['nodes']>[number]>;
 
-type TierOrdersResponse = { tier: { id: string; orders: { totalCount: number; nodes: TierOrder[] } } | null };
+type TierOrder = NonNullable<
+  NonNullable<NonNullable<NonNullable<TierOrdersForImagesQuery['tier']>['orders']['nodes']>[number]>
+>;
 
 /** v2 has no tier lookup by slug: list the account's tiers (as v1, whatever their type) and match the slugs */
 const tiersQuery = gql /* GraphQL */ `
@@ -245,6 +237,7 @@ const tiersQuery = gql /* GraphQL */ `
           nodes {
             id
             slug
+            name
             frequency
           }
         }
@@ -252,6 +245,22 @@ const tiersQuery = gql /* GraphQL */ `
     }
   }
 `;
+
+async function fetchAccountTiers(collectiveSlug: string): Promise<BackerTier[]> {
+  const { data, errors } = await graphqlRequest<TiersForImagesQuery>(
+    tiersQuery,
+    { slug: collectiveSlug },
+    { version: 'v2' },
+  );
+  if (errors?.length) {
+    throw new Error(errors[0].message);
+  }
+  if (!data?.account) {
+    throw new Error('Collective not found.');
+  }
+  const account: TiersAccount = data.account;
+  return compact(account.tiers?.nodes);
+}
 
 const tierOrdersQuery = gql /* GraphQL */ `
   query TierOrdersForImages($tierId: String!, $limit: Int!, $offset: Int!) {
@@ -334,21 +343,16 @@ export async function fetchTierBackers({
   tierSlugs: string[];
   isActive?: boolean;
 }): Promise<Member[]> {
-  const tiersResult = await graphqlRequest<TiersResponse>(tiersQuery, { slug: collectiveSlug }, { version: 'v2' });
-  if (tiersResult.errors?.length) {
-    throw new Error(tiersResult.errors[0].message);
-  }
-  if (!tiersResult.data?.account) {
-    throw new Error('Collective not found.');
-  }
-  const tiers = tiersResult.data.account.tiers?.nodes || [];
-  const requestedTiers = tierSlugs.map((slug) => tiers.find((tier) => tier.slug === slug)).filter(Boolean);
+  const tiers = await fetchAccountTiers(collectiveSlug);
+  const requestedTiers = tierSlugs
+    .map((slug) => tiers.find((tier) => tier.slug === slug))
+    .filter((tier): tier is BackerTier => Boolean(tier));
 
   const accounts: BackerAccount[] = [];
   for (const tier of requestedTiers) {
     const tierOrders: TierOrder[] = [];
     for (let page = 0; page < MAX_PAGES; page++) {
-      const { data, errors } = await graphqlRequest<TierOrdersResponse>(
+      const { data, errors } = await graphqlRequest<TierOrdersForImagesQuery>(
         tierOrdersQuery,
         { tierId: tier.id, limit: PAGE_SIZE, offset: page * PAGE_SIZE },
         { version: 'v2' },
@@ -356,9 +360,9 @@ export async function fetchTierBackers({
       if (errors?.length) {
         throw new Error(errors[0].message);
       }
-      const nodes = data?.tier?.orders.nodes || [];
+      const nodes = compact(data?.tier?.orders.nodes);
       tierOrders.push(...nodes);
-      if (tierOrders.length >= (data?.tier?.orders.totalCount || 0) || nodes.length < PAGE_SIZE) {
+      if (tierOrders.length >= (data?.tier?.orders.totalCount ?? 0) || nodes.length < PAGE_SIZE) {
         break;
       }
     }
@@ -369,7 +373,84 @@ export async function fetchTierBackers({
         .filter((order) => isActiveTierOrder(order, tier.frequency))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     }
-    accounts.push(...orders.map((order) => order.fromAccount).filter(Boolean));
+    accounts.push(
+      ...orders.map((order) => order.fromAccount).filter((account): account is BackerAccount => Boolean(account)),
+    );
   }
   return uniqBy(accounts.map(toMember), (member) => member.slug);
+}
+
+/**
+ * `totalFinancialContributors` reads the loader behind v1's `stats.backers` (distinct contributors per account
+ * type), unlike v2 member counts. v1 `users` is INDIVIDUAL and `organizations` is ORGANIZATION only.
+ */
+const backerCountsQuery = gql /* GraphQL */ `
+  query BackerCountsForImages($slug: String!) {
+    account(slug: $slug) {
+      id
+      ... on AccountWithContributions {
+        all: totalFinancialContributors
+        individuals: totalFinancialContributors(accountType: INDIVIDUAL)
+        organizations: totalFinancialContributors(accountType: ORGANIZATION)
+      }
+    }
+  }
+`;
+
+/** The backer counts of the `/:slug/:backerType/badge.svg` route, as v1's `stats.backers` */
+export async function fetchBackerCounts(
+  collectiveSlug: string,
+): Promise<{ all: number; individuals: number; organizations: number }> {
+  const { data, errors } = await graphqlRequest<BackerCountsForImagesQuery>(
+    backerCountsQuery,
+    { slug: collectiveSlug },
+    { version: 'v2' },
+  );
+  if (errors?.length) {
+    throw new Error(errors[0].message);
+  }
+  // Same message as the API's error for unknown collectives, matched by the controllers to return a 404
+  if (!data?.account) {
+    throw new Error('No collective found');
+  }
+  const counts: MergeUnion<NonNullable<BackerCountsForImagesQuery['account']>> = data.account;
+  return { all: counts.all ?? 0, individuals: counts.individuals ?? 0, organizations: counts.organizations ?? 0 };
+}
+
+const tierStatsQuery = gql /* GraphQL */ `
+  query TierStatsForImages($tierId: String!) {
+    tier(tier: { id: $tierId }) {
+      id
+      stats {
+        id
+        contributorsCount
+      }
+    }
+  }
+`;
+
+/**
+ * The count of the `/:slug/tiers/:tierSlug/badge.svg` route. Lower than v1's `stats.totalDistinctOrders`:
+ * orders that never went through, refunded and deleted ones don't count.
+ * It counts financial contributors: a free order has no transaction, so a tier joined for free (a free
+ * ticket) shows 0, where v1 counted its orders.
+ * The tier is looked up from the account's tiers, so the stats are computed for that tier only.
+ */
+export async function fetchTierContributorsCount(
+  collectiveSlug: string,
+  tierSlug: string,
+): Promise<{ name: string; slug: string; count: number }> {
+  const tier = (await fetchAccountTiers(collectiveSlug)).find((tier) => tier.slug === tierSlug);
+  if (!tier) {
+    throw new Error('Tier not found');
+  }
+  const { data, errors } = await graphqlRequest<TierStatsForImagesQuery>(
+    tierStatsQuery,
+    { tierId: tier.id },
+    { version: 'v2' },
+  );
+  if (errors?.length) {
+    throw new Error(errors[0].message);
+  }
+  return { name: tier.name ?? '', slug: tier.slug ?? tierSlug, count: data?.tier?.stats?.contributorsCount ?? 0 };
 }
