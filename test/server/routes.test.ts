@@ -24,8 +24,11 @@ jest.mock('../../src/server/controllers', () => {
 
 let server: Server;
 let baseUrl: string;
+let savedDebugSentryKey: string | undefined;
 
 beforeAll(async () => {
+  savedDebugSentryKey = process.env.DEBUG_SENTRY_KEY;
+  process.env.DEBUG_SENTRY_KEY = 'shared-secret';
   const app = express();
   loadRoutes(app);
   app.use((req, res) => res.status(404).json({ controller: null }));
@@ -36,6 +39,11 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
+  if (savedDebugSentryKey === undefined) {
+    delete process.env.DEBUG_SENTRY_KEY;
+  } else {
+    process.env.DEBUG_SENTRY_KEY = savedDebugSentryKey;
+  }
   server.close();
 });
 
@@ -126,5 +134,13 @@ describe('routes.test.js', () => {
     ],
   ])('%s', async (path, expected) => {
     expect(await route(path)).toEqual(expected);
+  });
+
+  test('requires the configured key to trigger the Sentry debug error', async () => {
+    expect((await fetch(`${baseUrl}/debug-sentry`)).status).toBe(404);
+    expect((await fetch(`${baseUrl}/debug-sentry?key=wrong-secret`)).status).toBe(404);
+
+    const triggered = await fetch(`${baseUrl}/debug-sentry?key=shared-secret`);
+    expect(triggered.status).toBe(500);
   });
 });

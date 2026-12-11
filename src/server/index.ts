@@ -1,4 +1,5 @@
-import './env';
+// Must be the first import, see https://docs.sentry.io/platforms/javascript/guides/express/
+import './instrument';
 
 import http from 'http';
 import path from 'path';
