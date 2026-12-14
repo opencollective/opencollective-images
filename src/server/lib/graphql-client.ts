@@ -16,7 +16,7 @@ declare module '@apollo/client/core/defaultOptions' {
   }
 }
 
-export type GraphqlVersion = 'v1' | 'v2';
+export type GraphqlVersion = 'v2';
 
 // `HttpLink` is typed against the DOM `fetch`, but always calls it with the endpoint URL as a string
 const linkFetch: typeof globalThis.fetch = (input, init) => {
@@ -25,9 +25,7 @@ const linkFetch: typeof globalThis.fetch = (input, init) => {
 };
 
 const getGraphqlUrl = (version: GraphqlVersion): string => {
-  const apiKey = process.env.API_KEY;
-  const baseApiUrl = process.env.API_URL;
-  return `${baseApiUrl}/graphql/${version}${apiKey ? `?api_key=${apiKey}` : ''}`;
+  return `${process.env.API_URL}/graphql/${version}`;
 };
 
 const clients: Partial<Record<GraphqlVersion, ApolloClient>> = {};
@@ -55,7 +53,7 @@ function getClient(version: GraphqlVersion): ApolloClient {
 export async function graphqlRequest<TData>(
   query: DocumentNode,
   variables: Record<string, unknown>,
-  { version = 'v1' }: { version?: GraphqlVersion } = {},
+  { version = 'v2' }: { version?: GraphqlVersion } = {},
 ): Promise<{ data: TData; errors?: readonly GraphQLFormattedError[] }> {
   const { data, error } = await getClient(version).query({ query, variables, fetchPolicy: 'no-cache' });
   // `graphql-tag` documents are untyped: the response shape is declared by each caller

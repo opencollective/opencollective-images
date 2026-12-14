@@ -1,8 +1,8 @@
 import debug from 'debug';
-import gqlV1 from 'graphql-tag';
+import gql from 'graphql-tag';
 import { pick } from 'lodash';
 
-import type { CollectiveQuery } from '../../graphql/types/v1/graphql';
+import type { CollectiveForImagesQuery } from '../../graphql/types/v2/graphql';
 
 import { fetchBackerCounts, fetchBackers, fetchTierBackers, fetchTierContributorsCount, type Member } from './backers';
 import cache from './cache';
@@ -17,7 +17,15 @@ const oneMinuteInSeconds = 60;
 
 const debugGraphql = debug('graphql');
 
-type Collective = NonNullable<CollectiveQuery['Collective']>;
+interface Collective {
+  id: number;
+  name: string | null;
+  type: string;
+  image: string | null;
+  backgroundImage: string | null;
+  isGuest: boolean;
+  parentCollective: { id: number; image: string | null; backgroundImage: string | null } | null;
+}
 
 interface MembersStats {
   name: string;
@@ -44,34 +52,52 @@ Used by:
   - background.js: requires `backgroundImage`
 */
 export async function fetchCollective(collectiveSlug: string): Promise<Collective> {
-  const query = gqlV1 /* GraphQL */ `
-    query Collective($collectiveSlug: String) {
-      Collective(slug: $collectiveSlug) {
-        id
+  // `rawImageUrl` and `rawBackgroundImageUrl` are only readable by this service (verified with `oc-secret`)
+  const query = gql /* GraphQL */ `
+    query CollectiveForImages($collectiveSlug: String) {
+      account(slug: $collectiveSlug, throwIfMissing: false) {
+        legacyId
         name
         type
-        image
-        backgroundImage
-        isGuest
-        parentCollective {
-          id
-          image
-          backgroundImage
+        rawImageUrl
+        rawBackgroundImageUrl
+        ... on Individual {
+          isGuest
+        }
+        ... on AccountWithParent {
+          parent {
+            legacyId
+            rawImageUrl
+            rawBackgroundImageUrl
+          }
         }
       }
     }
   `;
 
-  const { data, errors } = await graphqlRequest<CollectiveQuery>(query, { collectiveSlug });
+  const { data, errors } = await graphqlRequest<CollectiveForImagesQuery>(query, { collectiveSlug });
   if (errors?.length) {
     throw new Error(errors[0].message);
   }
   // Same message as the API's error for unknown collectives, matched by the controllers to return a 404
-  if (!data.Collective) {
+  const account = data.account;
+  if (!account) {
     throw new Error('No collective found');
   }
 
-  return data.Collective;
+  // Keeps the shape the controllers expect: the v1 `USER` type is `INDIVIDUAL` in v2
+  const parent = 'parent' in account ? account.parent : null;
+  return {
+    id: account.legacyId,
+    name: account.name,
+    type: account.type === 'INDIVIDUAL' ? 'USER' : account.type,
+    image: account.rawImageUrl,
+    backgroundImage: account.rawBackgroundImageUrl,
+    isGuest: 'isGuest' in account ? account.isGuest : false,
+    parentCollective: parent
+      ? { id: parent.legacyId, image: parent.rawImageUrl, backgroundImage: parent.rawBackgroundImageUrl }
+      : null,
+  };
 }
 
 export async function fetchCollectiveWithCache(
@@ -80,9 +106,9 @@ export async function fetchCollectiveWithCache(
 ): Promise<Collective> {
   let cacheKey: string;
   if (options.hash) {
-    cacheKey = `collective_v2_${collectiveSlug}_${options.hash}`;
+    cacheKey = `collective_v3_${collectiveSlug}_${options.hash}`;
   } else {
-    cacheKey = `collective_v2_${collectiveSlug}`;
+    cacheKey = `collective_v3_${collectiveSlug}`;
   }
   let collective = await cache.get<Collective>(cacheKey);
   if (!collective) {

@@ -23,7 +23,8 @@ env:
   PGUSER: postgres
   IMAGES_URL: http://localhost:3001
   API_URL: http://localhost:3060
-  API_KEY: dvl-1510egmf4a23d80342403fb599qd
+  # Matches `keys.opencollective.serviceSecrets.images` in the API CI config (public value, not a secret)
+  OC_SECRET: public-images
   API_FOLDER: /home/runner/work/opencollective-images/opencollective-images/opencollective-api
   IMAGES_FOLDER: /home/runner/work/opencollective-images/opencollective-images
   PG_DATABASE: opencollective_dvl

@@ -9,7 +9,6 @@ debug.enable(process.env.DEBUG ?? '');
 const defaults: Record<string, string | number> = {
   PORT: 3001,
   NODE_ENV: 'development',
-  API_KEY: '09u624Pc9F47zoGLlkg1TBSbOl2ydSAq',
   API_URL: 'https://api-staging.opencollective.com',
   IMAGES_URL: 'http://localhost:3001',
   WEBSITE_URL: 'https://staging.opencollective.com',

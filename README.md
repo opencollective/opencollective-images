@@ -33,7 +33,8 @@ By default, it will try to connect to the Open Colllective staging API, **you do
 If case you want to connect to the Open Collective API running locally:
 
 - clone, install and start [opencollective-api](https://github.com/opencollective/opencollective-api)
-- in this project, copy [`.env.local`](.env.local) to `.env`.
+- in this project, copy [`.env.local`](.env.local) to `.env` (it sets the public development `OC_SECRET` of the local API).
+- set `OC_SECRET` to the same value as the API's `IMAGES_OC_SECRET`: the API only exposes the stored image URLs (`rawImageUrl`, `rawBackgroundImageUrl`) and skips its rate limit for requests carrying that secret in the `oc-secret` header.
 
 ### Error tracking (Sentry)
 

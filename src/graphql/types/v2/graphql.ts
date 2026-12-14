@@ -139,6 +139,38 @@ export type TierStatsForImagesQuery = {
   tier: { id: string; stats: { id: string; contributorsCount: number } | null } | null;
 };
 
+export type CollectiveForImagesQueryVariables = Exact<{
+  collectiveSlug?: string | null | undefined;
+}>;
+
+export type CollectiveForImagesQuery = {
+  account:
+    | {
+        legacyId: number;
+        name: string | null;
+        type: AccountType;
+        rawImageUrl: string | null;
+        rawBackgroundImageUrl: string | null;
+      }
+    | {
+        legacyId: number;
+        name: string | null;
+        type: AccountType;
+        rawImageUrl: string | null;
+        rawBackgroundImageUrl: string | null;
+        parent: { legacyId: number; rawImageUrl: string | null; rawBackgroundImageUrl: string | null } | null;
+      }
+    | {
+        isGuest: boolean;
+        legacyId: number;
+        name: string | null;
+        type: AccountType;
+        rawImageUrl: string | null;
+        rawBackgroundImageUrl: string | null;
+      }
+    | null;
+};
+
 export const BackersForImagesDocument = {
   kind: 'Document',
   definitions: [
@@ -719,3 +751,80 @@ export const TierStatsForImagesDocument = {
     },
   ],
 } as unknown as DocumentNode<TierStatsForImagesQuery, TierStatsForImagesQueryVariables>;
+export const CollectiveForImagesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'CollectiveForImages' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'collectiveSlug' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'account' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'slug' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'collectiveSlug' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'throwIfMissing' },
+                value: { kind: 'BooleanValue', value: false },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'legacyId' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'type' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'rawImageUrl' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'rawBackgroundImageUrl' } },
+                {
+                  kind: 'InlineFragment',
+                  typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Individual' } },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'isGuest' } }],
+                  },
+                },
+                {
+                  kind: 'InlineFragment',
+                  typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'AccountWithParent' } },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'parent' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'legacyId' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'rawImageUrl' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'rawBackgroundImageUrl' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<CollectiveForImagesQuery, CollectiveForImagesQueryVariables>;

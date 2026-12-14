@@ -57,10 +57,9 @@
     "prettier:check": "npm run prettier -- --list-different",
     "deploy:production": "./scripts/pre-deploy.sh production",
     "deploy:staging": "./scripts/pre-deploy.sh staging",
-    "graphql:update:local": "cp ../frontend/lib/graphql/*.graphql src/graphql/ && prettier src/graphql/*.graphql --write",
+    "graphql:update:local": "cp ../frontend/lib/graphql/schemaV2.graphql src/graphql/ && prettier src/graphql/schemaV2.graphql --write",
     "graphql:codegen": "graphql-codegen --config scripts/config/graphql-codegen.ts && prettier src/graphql/types --write",
-    "graphql:update": "npm-run-all graphql:updateV1 graphql:updateV2 graphql:codegen",
-    "graphql:updateV1": "curl https://raw.githubusercontent.com/opencollective/opencollective-frontend/main/lib/graphql/schema.graphql --output src/graphql/schema.graphql && prettier src/graphql/schema.graphql --write",
+    "graphql:update": "npm-run-all graphql:updateV2 graphql:codegen",
     "graphql:updateV2": "curl https://raw.githubusercontent.com/opencollective/opencollective-frontend/main/lib/graphql/schemaV2.graphql --output src/graphql/schemaV2.graphql && prettier src/graphql/schemaV2.graphql --write",
     "prepare": "husky",
     "depcheck": "npx @opencollective/depcheck ."
