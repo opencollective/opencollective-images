@@ -27,7 +27,7 @@ describe('null results', () => {
 
   describe('fetchCollective', () => {
     test('throws the "No collective found" error the controllers turn into a 404', async () => {
-      respond({ Collective: null });
+      respond({ account: null });
       await expect(fetchCollective('unknown')).rejects.toThrow('No collective found');
     });
   });
