@@ -1,25 +1,12 @@
-import { ApolloClient, ApolloLink, CombinedGraphQLErrors, HttpLink, InMemoryCache } from '@apollo/client/core';
 import debug from 'debug';
-import type { DocumentNode, GraphQLFormattedError } from 'graphql';
-import gqlV1 from 'graphql-tag';
-import { flatten, pick, uniqBy } from 'lodash';
+import gql from 'graphql-tag';
+import { pick } from 'lodash';
 
-// Apollo Client 4 only accepts the default options declared in this namespace
-declare module '@apollo/client/core/defaultOptions' {
-  namespace DeclareDefaultOptions {
-    interface WatchQuery {
-      errorPolicy: 'all';
-    }
-    interface Query {
-      errorPolicy: 'all';
-    }
-  }
-}
+import type { CollectiveForImagesQuery } from '../../graphql/types/v2/graphql';
 
-// Alternative setup with GraphQLClient from graphql-request
-// import { GraphQLClient } from 'graphql-request';
+import { fetchBackerCounts, fetchBackers, fetchTierBackers, fetchTierContributorsCount, type Member } from './backers';
 import cache from './cache';
-import fetch from './fetch';
+import { graphqlRequest } from './graphql-client';
 import { md5, queryString, randomInteger, sleep } from './utils';
 
 const oneDayInSeconds = 24 * 60 * 60;
@@ -30,31 +17,14 @@ const oneMinuteInSeconds = 60;
 
 const debugGraphql = debug('graphql');
 
-interface ParentCollective {
-  id: number;
-  image: string;
-  backgroundImage: string;
-}
-
 interface Collective {
   id: number;
-  name: string;
+  name: string | null;
   type: string;
-  image: string;
-  backgroundImage: string;
+  image: string | null;
+  backgroundImage: string | null;
   isGuest: boolean;
-  parentCollective?: ParentCollective;
-}
-
-interface Member {
-  id?: number;
-  type: string;
-  slug: string;
-  name: string;
-  isGuest?: boolean;
-  image: string;
-  website: string;
-  twitterHandle: string;
+  parentCollective: { id: number; image: string | null; backgroundImage: string | null } | null;
 }
 
 interface MembersStats {
@@ -63,98 +33,18 @@ interface MembersStats {
   slug?: string;
 }
 
-type CollectiveResponse = { Collective: Collective };
-
-type MembersStatsResponse = {
-  Collective: {
-    id: number;
-    stats: { id: number; backers: { all: number; users: number; organizations: number } };
-  };
-};
-
-type MembersStatsForTierResponse = {
-  Collective: {
-    id: number;
-    tiers: Array<{ id: number; slug: string; name: string; stats: { totalDistinctOrders: number } }>;
-  };
-};
-
-type MembersWithRoleResponse = { allMembers: Array<{ member: Member }> };
-
-type MembersWithTierResponse = {
-  Collective: { id: number; tiers: Array<{ id: number; orders: Array<{ id: number; fromCollective: Member }> }> };
-};
-
 type MembersStatsParams = {
-  collectiveSlug?: string;
+  collectiveSlug: string;
   backerType?: string;
   tierSlug?: string;
 };
 
 type MembersParams = {
-  collectiveSlug?: string;
+  collectiveSlug: string;
   tierSlug?: string | string[];
   backerType?: string;
   isActive?: boolean;
 };
-
-const getGraphqlUrl = ({ version = 'v1' }: { version?: string } = {}): string => {
-  const apiKey = process.env.API_KEY;
-  const baseApiUrl = process.env.API_URL;
-  return `${baseApiUrl}/graphql/${version}${apiKey ? `?api_key=${apiKey}` : ''}`;
-};
-
-let client: ApolloClient;
-
-/**
- * @returns {ApolloClient}
- */
-function getClient(): ApolloClient {
-  if (!client) {
-    client = new ApolloClient({
-      cache: new InMemoryCache(),
-      link: ApolloLink.from([
-        new HttpLink({
-          fetch,
-          uri: getGraphqlUrl({ version: 'v1' }),
-        }),
-      ]),
-      defaultOptions: {
-        watchQuery: {
-          fetchPolicy: 'no-cache',
-          errorPolicy: 'all',
-        },
-        query: {
-          fetchPolicy: 'no-cache',
-          errorPolicy: 'all',
-        },
-      },
-    });
-  }
-  return client;
-}
-
-async function graphqlRequest<TData>(
-  query: DocumentNode,
-  variables: Record<string, unknown>,
-): Promise<{ data: TData; errors?: readonly GraphQLFormattedError[] }> {
-  // With GraphQLClient from graphql-request
-  // return getClient().request(query, variables);
-
-  // With ApolloClient as client
-  const { data, error } = await getClient().query({ query, variables, fetchPolicy: 'no-cache' });
-  // `graphql-tag` documents are untyped: the response shape is declared by each caller
-  const result = data as TData;
-  if (!error) {
-    return { data: result };
-  }
-  // With `errorPolicy: 'all'`, Apollo Client 4 returns GraphQL errors as a single `error`:
-  // expose them as `errors` like before, and throw network errors like Apollo Client 3 did
-  if (CombinedGraphQLErrors.is(error)) {
-    return { data: result, errors: error.errors };
-  }
-  throw error;
-}
 
 /*
 Used by:
@@ -162,30 +52,52 @@ Used by:
   - background.js: requires `backgroundImage`
 */
 export async function fetchCollective(collectiveSlug: string): Promise<Collective> {
-  const query = gqlV1 /* GraphQL */ `
-    query Collective($collectiveSlug: String) {
-      Collective(slug: $collectiveSlug) {
-        id
+  // `rawImageUrl` and `rawBackgroundImageUrl` are only readable by this service (verified with `oc-secret`)
+  const query = gql /* GraphQL */ `
+    query CollectiveForImages($collectiveSlug: String) {
+      account(slug: $collectiveSlug, throwIfMissing: false) {
+        legacyId
         name
         type
-        image
-        backgroundImage
-        isGuest
-        parentCollective {
-          id
-          image
-          backgroundImage
+        rawImageUrl
+        rawBackgroundImageUrl
+        ... on Individual {
+          isGuest
+        }
+        ... on AccountWithParent {
+          parent {
+            legacyId
+            rawImageUrl
+            rawBackgroundImageUrl
+          }
         }
       }
     }
   `;
 
-  const { data, errors } = await graphqlRequest<CollectiveResponse>(query, { collectiveSlug });
+  const { data, errors } = await graphqlRequest<CollectiveForImagesQuery>(query, { collectiveSlug });
   if (errors?.length) {
     throw new Error(errors[0].message);
   }
+  // Same message as the API's error for unknown collectives, matched by the controllers to return a 404
+  const account = data.account;
+  if (!account) {
+    throw new Error('No collective found');
+  }
 
-  return data.Collective;
+  // Keeps the shape the controllers expect: the v1 `USER` type is `INDIVIDUAL` in v2
+  const parent = 'parent' in account ? account.parent : null;
+  return {
+    id: account.legacyId,
+    name: account.name,
+    type: account.type === 'INDIVIDUAL' ? 'USER' : account.type,
+    image: account.rawImageUrl,
+    backgroundImage: account.rawBackgroundImageUrl,
+    isGuest: 'isGuest' in account ? account.isGuest : false,
+    parentCollective: parent
+      ? { id: parent.legacyId, image: parent.rawImageUrl, backgroundImage: parent.rawBackgroundImageUrl }
+      : null,
+  };
 }
 
 export async function fetchCollectiveWithCache(
@@ -194,9 +106,9 @@ export async function fetchCollectiveWithCache(
 ): Promise<Collective> {
   let cacheKey: string;
   if (options.hash) {
-    cacheKey = `collective_v2_${collectiveSlug}_${options.hash}`;
+    cacheKey = `collective_v3_${collectiveSlug}_${options.hash}`;
   } else {
-    cacheKey = `collective_v2_${collectiveSlug}`;
+    cacheKey = `collective_v3_${collectiveSlug}`;
   }
   let collective = await cache.get<Collective>(cacheKey);
   if (!collective) {
@@ -208,72 +120,18 @@ export async function fetchCollectiveWithCache(
 
 export async function fetchMembersStats(variables: MembersStatsParams): Promise<MembersStats> {
   const { backerType, tierSlug } = variables;
-  let query: DocumentNode;
-  let processResult: (result: MembersStatsResponse | MembersStatsForTierResponse) => MembersStats;
-
   if (backerType) {
-    query = gqlV1 /* GraphQL */ `
-      query MembersStats($collectiveSlug: String) {
-        Collective(slug: $collectiveSlug) {
-          id
-          stats {
-            id
-            backers {
-              all
-              users
-              organizations
-            }
-          }
-        }
-      }
-    `;
-    processResult = (res: MembersStatsResponse) => {
-      let name, count;
-      if (backerType.match(/sponsor/i) || backerType.match(/organization/i)) {
-        count = res.Collective.stats.backers.organizations;
-        name = backerType;
-      } else if (backerType.match(/backer/i) || backerType.match(/individual/i)) {
-        count = res.Collective.stats.backers.users;
-        name = backerType;
-      } else {
-        count = res.Collective.stats.backers.all;
-        name = 'financial contributors';
-      }
-      return { name, count };
-    };
+    const counts = await fetchBackerCounts(variables.collectiveSlug);
+    if (backerType.match(/sponsor/i) || backerType.match(/organization/i)) {
+      return { name: backerType, count: counts.organizations };
+    } else if (backerType.match(/backer/i) || backerType.match(/individual/i)) {
+      return { name: backerType, count: counts.individuals };
+    }
+    return { name: 'financial contributors', count: counts.all };
   } else if (tierSlug) {
-    query = gqlV1 /* GraphQL */ `
-      query MembersStatsForTier($collectiveSlug: String, $tierSlug: String) {
-        Collective(slug: $collectiveSlug) {
-          id
-          tiers(slug: $tierSlug) {
-            id
-            slug
-            name
-            stats {
-              totalDistinctOrders
-            }
-          }
-        }
-      }
-    `;
-    processResult = (result: MembersStatsForTierResponse) => {
-      if (result.Collective.tiers.length === 0) {
-        throw new Error('Tier not found');
-      }
-      return {
-        count: result.Collective.tiers[0].stats.totalDistinctOrders,
-        slug: result.Collective.tiers[0].slug,
-        name: result.Collective.tiers[0].name,
-      };
-    };
+    return fetchTierContributorsCount(variables.collectiveSlug, tierSlug);
   }
-  const { data, errors } = await graphqlRequest<MembersStatsResponse | MembersStatsForTierResponse>(query, variables);
-  if (errors?.length) {
-    throw new Error(errors[0].message);
-  }
-  const count = processResult(data);
-  return count;
+  throw new Error('Either backerType or tierSlug is required');
 }
 
 export async function fetchMembersStatsWithCache(params: MembersStatsParams): Promise<MembersStats> {
@@ -309,7 +167,6 @@ export async function fetchMembers({
       'live2d-widgetjs',
       'lottie-web',
       'material-ui',
-      'opencollective', // 75k+ backers, fetching them exhausts the API memory
       'ory-hydra',
       'p3x-onenote',
       'p3x-redis-ui',
@@ -326,86 +183,24 @@ export async function fetchMembers({
     throw new Error('Collective not found.');
   }
 
-  let query: DocumentNode;
-  let processResult: (result: MembersWithRoleResponse | MembersWithTierResponse) => Member[];
-  let type: string;
-  let role: string;
-  if (backerType) {
-    if (backerType.match(/sponsor/i) || backerType.match(/organization/i)) {
-      type = 'ORGANIZATION,COLLECTIVE,FUND';
-    } else {
-      type = 'USER';
-    }
-    role = 'BACKER';
-    query = gqlV1 /* GraphQL */ `
-      query MembersWithRole($collectiveSlug: String!, $type: String!, $role: String!, $isActive: Boolean) {
-        allMembers(
-          collectiveSlug: $collectiveSlug
-          type: $type
-          role: $role
-          isActive: $isActive
-          orderBy: "totalDonations"
-        ) {
-          member {
-            type
-            slug
-            name
-            image
-            website
-            twitterHandle
-          }
-        }
-      }
-    `;
-    processResult = (result: MembersWithRoleResponse) =>
-      uniqBy(
-        result.allMembers.map((m) => m.member),
-        (m) => m.slug,
-      );
-  } else if (tierSlug) {
-    tierSlug = typeof tierSlug === 'string' ? tierSlug.split(',') : tierSlug;
-    query = gqlV1 /* GraphQL */ `
-      query MembersWithTier($collectiveSlug: String, $tierSlug: [String], $isActive: Boolean) {
-        Collective(slug: $collectiveSlug) {
-          id
-          tiers(slugs: $tierSlug) {
-            id
-            orders(isActive: $isActive, isProcessed: true) {
-              id
-              fromCollective {
-                id
-                type
-                slug
-                name
-                isGuest
-                image
-                website
-                twitterHandle
-              }
-            }
-          }
-        }
-      }
-    `;
-    processResult = (result: MembersWithTierResponse) => {
-      const allOrders = flatten(result.Collective.tiers.map((t) => t.orders));
-      const allCollectives = allOrders.map((o) => o.fromCollective).filter(Boolean);
-      return uniqBy(allCollectives, (c) => c.slug);
-    };
+  // The largest accounts stay skipped: `opencollective` (75k+ backers) exhausted the API memory with the v1
+  // queries, `ofitech` likewise. Backer types are paginated now, but five pages of `opencollective` take
+  // about 20 seconds: to be lifted separately.
+  if (['ofitech', 'opencollective'].includes(collectiveSlug)) {
+    throw new Error('Collective not found.');
   }
 
-  const { data, errors } = await graphqlRequest<MembersWithRoleResponse | MembersWithTierResponse>(query, {
-    collectiveSlug,
-    tierSlug,
-    type,
-    role,
-    isActive,
-  });
-  if (errors?.length) {
-    throw new Error(errors[0].message);
+  // Backer types: GraphQL v2, paginated (see backers.ts)
+  if (backerType) {
+    return fetchBackers({ collectiveSlug, backerType, isActive });
   }
-  const members = processResult(data);
-  return members;
+
+  // Tiers: GraphQL v2 too, at most MAX_BACKERS orders per tier (see backers.ts)
+  if (!tierSlug) {
+    return [];
+  }
+  const tierSlugs = typeof tierSlug === 'string' ? tierSlug.split(',') : tierSlug;
+  return fetchTierBackers({ collectiveSlug, tierSlugs, isActive });
 }
 
 export async function fetchMembersWithCache(params: MembersParams): Promise<Member[]> {

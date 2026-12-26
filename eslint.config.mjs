@@ -7,7 +7,7 @@ export default [
   {
     files: ['**/*.{js,ts}'],
 
-    // Lint GraphQL queries embedded in `gql` / `gqlV1` tags against the schemas (see graphql.config.js)
+    // Lint GraphQL queries embedded in `gql` tags against the schemas (see graphql.config.js)
     processor: graphqlPlugin.processor,
 
     settings: {
@@ -71,6 +71,6 @@ export default [
     },
   },
   {
-    ignores: ['dist/**', 'src/graphql/*.graphql'],
+    ignores: ['dist/**', 'src/graphql/*.graphql', 'src/graphql/types/'],
   },
 ];
